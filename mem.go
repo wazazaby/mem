@@ -22,7 +22,6 @@ import (
 	"hash/maphash"
 	"strconv"
 	"strings"
-	"sync"
 	"unicode/utf8"
 	"unsafe"
 )
@@ -86,17 +85,9 @@ func (r RO) EqualBytes(b []byte) bool { return r.str() == string(b) }
 // Less reports whether r < r2.
 func (r RO) Less(r2 RO) bool { return r.str() < r2.str() }
 
-var builderPool = sync.Pool{
-	New: func() interface{} {
-		return new(strings.Builder)
-	},
-}
-
 // StringCopy returns m's contents in a newly allocated string.
 func (r RO) StringCopy() string {
-	buf := builderPool.Get().(*strings.Builder)
-	defer builderPool.Put(buf)
-	defer buf.Reset()
+	var buf strings.Builder
 	buf.WriteString(r.str())
 	return buf.String()
 }
